@@ -61,8 +61,10 @@ function App() {
     {/* 로그인한 사람만 갈 수 있는 경로 */}
         <Route element={<ProtectedRoutes isAuth={isAuth} />}>   {/* 중첩 라우팅을 이용 */}
           <Route path="/protected" element={<ProtectedPage />} />
-          <Route path="/product/upload" element={<UploadProductPage />} />
+          {/* 업로드/수정이 같은 컴포넌트를 쓰므로 key를 달리 줘서 경로가 바뀌면 새로 마운트(state 초기화)되도록 함 */}
+          <Route path="/product/upload" element={<UploadProductPage key="upload" />} />
           <Route path="/product/:productId" element={<DetailProductPage />} />
+          <Route path="/product/:productId/edit" element={<UploadProductPage key="edit" />} />
           <Route path="/user/cart" element={<CartPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/allhistory" element={<AllHistoryPage />} />

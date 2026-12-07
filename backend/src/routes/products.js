@@ -1,8 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
+const admin = require('../middleware/admin');
 const Product = require('../models/Product');
 const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -15,10 +18,10 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage }).single('file')
 
-router.post('/image',auth, async (req, res, next) => {    
+router.post('/image', auth, admin, async (req, res, next) => {
     upload(req, res, err => {
         if(err) {
-            return req.status(500).send(err);   // 서버 에러 500
+            return res.status(500).send(err);   // 서버 에러 500
         }
         return res.json({ fileName: res.req.file.filename });   // 프론트엔드에 파일 이름 전달
     })
@@ -107,15 +110,56 @@ router.get('/', async (req, res, next) => {    // 데이터를 가져오는 것�
 })
 
 
-router.post('/',auth, async (req, res, next) => {    // 로그인이 된 사람만 상품 업로드 가능하도록 해야하므로 auth middleware 필요
+router.post('/', auth, admin, async (req, res, next) => {    // 관리자만 상품 업로드 가능 (auth → admin 순서로 체크)
     try {
         const product = new Product(req.body);    // 객체 생성
-        product.save();     // save 메서드를 통해 DB에 저장
+        await product.save();     // save 메서드를 통해 DB에 저장 (await 해야 저장 에러를 잡을 수 있음)
         return res.sendStatus(201);
     } catch (error) {
         next(error);    // 에러처리기로 에러 보내줌.
     }
-})    
+})
+
+
+// 상품 수정 (관리자만)
+router.put('/:id', auth, admin, async (req, res, next) => {
+    try {
+        // writer, sold, views 등이 덮어써지지 않도록 수정 가능한 필드만 골라서 업데이트
+        const { title, description, price, continents, images } = req.body;
+
+        const product = await Product.findByIdAndUpdate(
+            req.params.id,
+            { title, description, price, continents, images },
+            { new: true, runValidators: true }    // new: 수정된 문서를 반환, runValidators: 스키마 검사(maxLength 등)
+        );
+
+        if (!product) return res.status(404).send('존재하지 않는 상품입니다.');
+        return res.status(200).json(product);
+    } catch (error) {
+        next(error);
+    }
+})
+
+
+// 상품 삭제 (관리자만)
+router.delete('/:id', auth, admin, async (req, res, next) => {
+    try {
+        const product = await Product.findByIdAndDelete(req.params.id);
+        if (!product) return res.status(404).send('존재하지 않는 상품입니다.');
+
+        // uploads 폴더에 저장된 이미지 파일도 함께 삭제 (실패해도 상품 삭제에는 영향 없음)
+        product.images.forEach(image => {
+            const filePath = path.join(__dirname, '../../uploads', path.basename(image));
+            fs.unlink(filePath, err => {
+                if (err) console.error('이미지 삭제 실패:', filePath, err.message);
+            });
+        });
+
+        return res.sendStatus(200);
+    } catch (error) {
+        next(error);
+    }
+})
 
 
 module.exports = router;
