@@ -4,6 +4,7 @@ import axiosInstance from '../../utils/axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import FileUpload from '../../components/FileUpload';
+import Meta from '../../components/Meta';
 
 const continents = [
   {key: 1, value: 'Africa'},
@@ -97,6 +98,7 @@ const UploadProductPage = () => {
 
   return (
     <section>
+      <Meta title={isEdit ? '상품 수정' : '상품 업로드'} noIndex />
       <div className='text-center m-7'>
         <h1>{isEdit ? '상품 수정' : '상품 업로드'}</h1>
       </div>

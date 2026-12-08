@@ -43,7 +43,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
 
         if(name === '로그아웃') {  
           // 📌react에서는 map 메서드로 하나씩 순회를 할 때 유니크한 key를 줘야 함!
-          return <li key={name} className='py-2 text-center cursor-pointer'>
+          return <li key={name} className='py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors'>
             <Link
               onClick={handleLogout}
             >
@@ -53,7 +53,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
         } 
 
         else if(name === '로그인' || name === '회원가입') {
-          return <li key={name} className='py-2 text-center cursor-pointer'>
+          return <li key={name} className='py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors'>
             <Link
               to={to}
             >
@@ -64,7 +64,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
         
         else if(icon) {   // 아이콘이 있을 때(쇼핑카트 아이콘)
           if(user.role === 0) {
-            return <li className='relative py-2 text-center cursor-pointer' key={name}>
+            return <li className='relative py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors' key={name}>
               <Link to={to}>
                 {icon}
                 <span className='absolute top-0 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white
@@ -78,7 +78,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
         
         else if(name === '업로드') {
           if(user.role === 1) {
-            return <li key={name} className='py-2 text-center cursor-pointer'>
+            return <li key={name} className='py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors'>
             <Link
               to={to}
             >
@@ -90,7 +90,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
 
         else if(name === '주문내역') {
           if(user.role === 0) {
-            return <li key={name} className='py-2 text-center cursor-pointer'>
+            return <li key={name} className='py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors'>
             <Link
               to={to}
             >
@@ -102,7 +102,7 @@ const NavItem = ({ mobile }) => {   // Navbar 에서 mobile을 props로 가져�
 
         else {
           if(user.role === 1) {   //  전체 주문내역 페이지는 관리자의 경우만 접근가능하도록
-            return <li key={name} className='py-2 text-center cursor-pointer'>
+            return <li key={name} className='py-2 text-center cursor-pointer hover:text-[#27187e] transition-colors'>
             <Link
               to={to}
             >

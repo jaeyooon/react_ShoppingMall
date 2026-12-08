@@ -16,7 +16,7 @@ const Navbar = () => {
         <div className='flex items-center justify-between mx-5 sm:mx-10 lg:mx-20'>
             {/* logo */}
             <div className='flex items-center text-2xl h-14'>
-              <Link className='font-mono' to="/">Smile Tour🛫</Link>
+              <Link className='font-mono font-bold hover:text-[#27187e] transition-colors' to="/">Smile Tour🛫</Link>
             </div>
 
             {/* menu button */}

@@ -2,6 +2,7 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import dayjs from 'dayjs'
 import { Link } from 'react-router-dom'
+import Meta from '../../components/Meta';
 
 const HistoryPage = () => {
 
@@ -9,6 +10,7 @@ const HistoryPage = () => {
 
   return (
     <section>
+      <Meta title="주문내역" noIndex />
       <div className='text-center m-7'>
         <h2 className='text-2xl'>주문 내역</h2>
       </div>

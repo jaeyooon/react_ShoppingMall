@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useDispatch } from 'react-redux'
 import { registerUser } from '../../store/thunkFunctions'
+import Meta from '../../components/Meta';
 
 const RegisterPage = () => {
   const { 
@@ -53,6 +54,7 @@ const RegisterPage = () => {
 
   return (
     <section className='flex flex-col justify-center mt-20 max-w-[400px] m-auto'>
+      <Meta title="회원가입" />
       <div className='p-6 bg-white rounded-md shadow-md'>
         <h1 className='text-3xl font-semibold text-center'>
           회원가입

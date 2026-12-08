@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import axiosInstance from '../../utils/axios';
 import ProductImage from './Sections/ProductImage';
 import ProductInfo from './Sections/ProductInfo';
+import Meta from '../../components/Meta';
 
 const DetailProductPage = () => {
 
@@ -27,6 +28,7 @@ const DetailProductPage = () => {
 
   return (
     <section>
+      <Meta title={product.title} description={product.description || undefined} image={product.images?.[0] && `${import.meta.env.VITE_SERVER_URL}/${product.images[0]}`} />
 
       <div className='mt-20 flex gap-4'>
         <div className='w-1/2'>

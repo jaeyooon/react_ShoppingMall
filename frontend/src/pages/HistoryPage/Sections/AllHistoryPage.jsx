@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import axiosInstance from '../../../utils/axios'
 import dayjs from 'dayjs'
+import Meta from '../../../components/Meta';
 
 const AllHistoryPage = () => {
 
@@ -23,6 +24,7 @@ const AllHistoryPage = () => {
 
     return (
         <section>
+          <Meta title="전체 주문내역" noIndex />
             <div className='text-center m-7'>
                 <h2 className='text-2xl'>전체 주문 내역</h2>
             </div>

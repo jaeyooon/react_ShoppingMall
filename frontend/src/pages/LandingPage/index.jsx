@@ -5,6 +5,7 @@ import SearchInput from './Sections/SearchInput';
 import CardItem from './Sections/CardItem';
 import axiosInstance from '../../utils/axios';
 import { continents, prices } from '../../utils/filterData';
+import Meta from '../../components/Meta';
 
 const LandingPage = () => {
 
@@ -106,6 +107,7 @@ const LandingPage = () => {
 
   return (
     <section>
+      <Meta />
       <div className='text-center m-7 text-gray-800'>
         <span className='text-xl font-semibold italic underline decoration-double decoration-blue-400/40 underline-offset-4'>그곳이 어디든</span><span className='text-xl font-medium'>, Smile Tour :D</span>
       </div>

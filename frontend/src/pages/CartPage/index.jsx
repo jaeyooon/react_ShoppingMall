@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { getCartItems, payProducts, removeCartItem } from '../../store/thunkFunctions';
 import CartTable from './Sections/CartTable';
+import Meta from '../../components/Meta';
 
 const CartPage = () => {
 
@@ -54,6 +55,7 @@ const CartPage = () => {
 
   return (
     <section>
+      <Meta title="장바구니" noIndex />
       <div className='text-center m-7'>
         <h2 className='text-2xl'>나의 장바구니</h2>
       </div>
