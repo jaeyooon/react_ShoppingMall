@@ -69,3 +69,4 @@
   ![shopApp_mobile](https://github.com/jaeyooon/jaeyooon/assets/111714371/c1811762-0990-4dde-a090-bf9577bf0220)
   
 
+- Favicon & 오픈 그래프 태그 설정
