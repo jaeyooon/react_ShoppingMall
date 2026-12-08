@@ -9,6 +9,8 @@
 </div><br/>
 
 - 웹 서비스 이용 유저를 일반회원과 관리자로 구분하여 두 유저가 사용가능한 공통적인 기능 및 각 유저가 필요로 하는 기능 위주로 쇼핑몰 사이트를 만들어보았습니다.
+  > 📌 Render 로 배포  
+  > https://react-shoppingmall.onrender.com/
 
    #### ✔ 회원가입 페이지(RegisterPage)   
    - select 박스의 option value 값에 따라 일반회원과 관리자가 구분되어 DB에 저장되도록 함.  
@@ -56,6 +58,9 @@
    - 전체 회원에 대한 주문 내역 조회
  
      ![shopApp_admin_allPaymentspng](https://github.com/jaeyooon/jaeyooon/assets/111714371/6e70f5ac-d27f-406a-84ed-b1837d4f0c98)
+   - 이전에 업로드한 상품 수정 및 삭제
+     
+     <img width="1747" height="943" alt="smileTour_update" src="https://github.com/user-attachments/assets/443acbe2-7662-4327-99d8-582060bf1101" />
 
 - 반응형 웹 디자인을 적용하여 유저가 사용하는 스크린 화면에 맞춰서 UI들이 유기적으로 변화하도록 하였습니다.
 
