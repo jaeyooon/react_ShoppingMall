@@ -1,0 +1,12 @@
+{
+  "name": "react-shopping-mall",
+  "private": true,
+  "description": "Smile Tour - 배포용 루트 스크립트 (프론트엔드 빌드 후 백엔드가 함께 서빙)",
+  "scripts": {
+    "build": "npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix backend",
+    "start": "npm start --prefix backend"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

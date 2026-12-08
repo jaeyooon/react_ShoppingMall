@@ -9,7 +9,8 @@ const path = require('path');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, 'uploads/')    // uploads 폴더에 이미지 저장
+        // uploads 폴더에 이미지 저장 (실행 위치와 상관없이 backend/uploads를 가리키도록 절대 경로 사용)
+        cb(null, path.join(__dirname, '../../uploads'))
     },
     filename: function (req, file, cb) {
         cb(null, `${Date.now()}_${file.originalname}`)

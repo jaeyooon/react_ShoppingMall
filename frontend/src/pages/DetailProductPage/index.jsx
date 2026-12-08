@@ -28,7 +28,7 @@ const DetailProductPage = () => {
 
   return (
     <section>
-      <Meta title={product.title} description={product.description || undefined} image={product.images?.[0] && `${import.meta.env.VITE_SERVER_URL}/${product.images[0]}`} />
+      <Meta title={product.title} description={product.description || undefined} image={product.images?.[0] && `${import.meta.env.VITE_SERVER_URL || import.meta.env.VITE_SITE_URL}/${product.images[0]}`} />
 
       <div className='mt-20 flex gap-4'>
         <div className='w-1/2'>
