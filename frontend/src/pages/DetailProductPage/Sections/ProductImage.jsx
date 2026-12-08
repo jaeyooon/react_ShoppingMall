@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ImageGallery from 'react-image-gallery';
+import { getImageUrl } from '../../../utils/imageUrl';
 
 
 const ProductImage = ({ product }) => {
@@ -12,8 +13,8 @@ const ProductImage = ({ product }) => {
 
             product.images.map(imageName => {
                 return images.push({
-                    original: `${import.meta.env.VITE_SERVER_URL}/${imageName}`,
-                    thumbnail: `${import.meta.env.VITE_SERVER_URL}/${imageName}`,
+                    original: getImageUrl(imageName),
+                    thumbnail: getImageUrl(imageName),
                 })
             })
 

@@ -1,13 +1,14 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { BsTrash } from 'react-icons/bs';
+import { getImageUrl } from '../../../utils/imageUrl';
 
 const CartTable = ({ products, onRemoveItem }) => {
 
     const renderCartImage = (images) => {
         if(images.length > 0) {
             let image = images[0]
-            return `${import.meta.env.VITE_SERVER_URL}/${image}`
+            return getImageUrl(image)
         }
     }
 

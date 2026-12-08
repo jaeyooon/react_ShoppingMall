@@ -6,27 +6,104 @@ const Product = require('../models/Product');
 const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
+const cloudinary = require('cloudinary').v2;
 
-const storage = multer.diskStorage({
+// ─── 이미지 저장소 설정 ───────────────────────────────────────────
+// Cloudinary 환경변수가 있으면 Cloudinary에 저장 (배포 환경: 서버가 재시작돼도 이미지가 사라지지 않음)
+// 없으면 backend/uploads 폴더에 저장 (로컬 개발용)
+const useCloudinary = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
+);
+
+if (useCloudinary) {
+    cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET,
+        secure: true    // https 주소 사용
+    });
+}
+console.log(`이미지 저장소: ${useCloudinary ? 'Cloudinary' : '로컬 uploads 폴더'}`);
+
+const CLOUDINARY_FOLDER = 'smile-tour';     // Cloudinary 안에서 이미지를 모아둘 폴더 이름
+const uploadsDir = path.join(__dirname, '../../uploads');
+
+const diskStorage = multer.diskStorage({
     destination: function (req, file, cb) {
         // uploads 폴더에 이미지 저장 (실행 위치와 상관없이 backend/uploads를 가리키도록 절대 경로 사용)
-        cb(null, path.join(__dirname, '../../uploads'))
+        cb(null, uploadsDir)
     },
     filename: function (req, file, cb) {
         cb(null, `${Date.now()}_${file.originalname}`)
     }
 })
 
-const upload = multer({ storage: storage }).single('file')
-
-router.post('/image', auth, admin, async (req, res, next) => {
-    upload(req, res, err => {
-        if(err) {
-            return res.status(500).send(err);   // 서버 에러 500
+const upload = multer({
+    // Cloudinary를 쓸 때는 디스크에 저장하지 않고 메모리에 잠깐 들고 있다가 바로 Cloudinary로 보냄
+    storage: useCloudinary ? multer.memoryStorage() : diskStorage,
+    limits: { fileSize: 10 * 1024 * 1024 },     // 최대 10MB
+    fileFilter: (req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+            return cb(new Error('이미지 파일만 업로드할 수 있습니다.'));
         }
-        return res.json({ fileName: res.req.file.filename });   // 프론트엔드에 파일 이름 전달
+        cb(null, true);
+    }
+}).single('file')
+
+// 메모리에 있는 파일(buffer)을 Cloudinary에 업로드
+const uploadToCloudinary = (buffer) => new Promise((resolve, reject) => {
+    cloudinary.uploader
+        .upload_stream({ folder: CLOUDINARY_FOLDER, resource_type: 'image' }, (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+        })
+        .end(buffer);
+});
+
+// Cloudinary 이미지 주소에서 public_id 추출 (삭제할 때 필요)
+// https://res.cloudinary.com/<cloud>/image/upload/v1712345678/smile-tour/abc123.jpg → smile-tour/abc123
+const getCloudinaryPublicId = (url) => {
+    const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i);
+    return match ? match[1] : null;
+};
+
+// 상품 이미지 1개 삭제 (Cloudinary 주소면 Cloudinary에서, 파일 이름이면 uploads 폴더에서)
+const deleteImage = async (image) => {
+    if (/^https?:\/\//.test(image)) {
+        const publicId = getCloudinaryPublicId(image);
+        if (useCloudinary && publicId) {
+            await cloudinary.uploader.destroy(publicId);
+        }
+        return;
+    }
+    await fs.promises.unlink(path.join(uploadsDir, path.basename(image)));
+};
+// ────────────────────────────────────────────────────────────────
+
+router.post('/image', auth, admin, (req, res, next) => {
+    upload(req, res, async err => {
+        if (err) {
+            return res.status(400).send(err.message);   // 용량 초과, 이미지가 아닌 파일 등
+        }
+        if (!req.file) {
+            return res.status(400).send('업로드할 파일이 없습니다.');
+        }
+
+        // 로컬 저장: 파일 이름을 전달 (예: 1696694066631_cat.jpg)
+        if (!useCloudinary) {
+            return res.json({ fileName: req.file.filename });
+        }
+
+        // Cloudinary 저장: 이미지 전체 주소를 전달 (예: https://res.cloudinary.com/...)
+        // 프론트엔드는 fileName을 그대로 product.images 배열에 넣으므로 응답 형식은 같게 유지
+        try {
+            const result = await uploadToCloudinary(req.file.buffer);
+            return res.json({ fileName: result.secure_url });
+        } catch (error) {
+            next(error);
+        }
     })
-})    
+})
 
 
 router.get('/:id', auth, async(req, res, next) => {
@@ -148,12 +225,9 @@ router.delete('/:id', auth, admin, async (req, res, next) => {
         const product = await Product.findByIdAndDelete(req.params.id);
         if (!product) return res.status(404).send('존재하지 않는 상품입니다.');
 
-        // uploads 폴더에 저장된 이미지 파일도 함께 삭제 (실패해도 상품 삭제에는 영향 없음)
+        // 상품 이미지도 함께 삭제 (Cloudinary 또는 uploads 폴더, 실패해도 상품 삭제에는 영향 없음)
         product.images.forEach(image => {
-            const filePath = path.join(__dirname, '../../uploads', path.basename(image));
-            fs.unlink(filePath, err => {
-                if (err) console.error('이미지 삭제 실패:', filePath, err.message);
-            });
+            deleteImage(image).catch(err => console.error('이미지 삭제 실패:', image, err.message));
         });
 
         return res.sendStatus(200);

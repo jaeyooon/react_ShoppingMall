@@ -1,6 +1,7 @@
 import React from 'react';
 import Dropzone from 'react-dropzone';
 import axiosInstance from '../utils/axios';
+import { getImageUrl } from '../utils/imageUrl';
 
 const FileUpload = ({ onImageChange, images }) => {  // images는 부모컴포넌트 UploadProductPage의 product state에 있는 것을 props로 내려준것!
   
@@ -49,7 +50,7 @@ const FileUpload = ({ onImageChange, images }) => {  // images는 부모컴포�
                 <div key={image} onClick={() => handleDelete(image)}>    {/* 이미지 클릭해서 클릭한 이미지 이름을 넣어서 함수호출을 통해 이미지 삭제 */}
                     <img 
                         className='min-w-[300px] h-[300px]'
-                        src={`${import.meta.env.VITE_SERVER_URL}/${image}`}  // 이미지는 백엔드에 저장되므로 백엔드 서버의 URL과 이미지 이름을 넣어줌.
+                        src={getImageUrl(image)}  // Cloudinary 주소면 그대로, 파일 이름이면 백엔드 주소를 붙여줌 (utils/imageUrl.js)
                         alt={image}
                    />
 
